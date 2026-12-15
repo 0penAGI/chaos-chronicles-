@@ -2,8 +2,9 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="telegram-web-app" content="true">
+    <meta name="theme-color" content="#000000">
     <title>💥 $XSDC QUANTUM CHAOS 💥</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
@@ -13,86 +14,77 @@
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+            position: fixed;
+            inset: 0;
+            background: #000;
         }
 
         body {
             font-family: 'Impact', 'Arial Black', sans-serif;
-            background: #000;
             color: #FFF;
-            overflow: hidden;
-            height: 100vh;
-            position: relative;
-            overscroll-behavior: none;
         }
-        
-        /* ЖИВОЙ КВАНТОВЫЙ ФОН */
+
+        /* ===== ФОН (только background-position, без filter) ===== */
         #quantum-bg {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+            inset: 0;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
                 #FF0000, #FF6B00, #FFD700, #00FF00, #00FFFF, #0000FF, #FF00FF, #FF0000);
             background-size: 400% 400%;
-            animation: quantumPulse 3s infinite;
-            opacity: 0.3;
+            animation: bgMove 8s linear infinite;
+            opacity: 0.25;
             z-index: 0;
-            transition: opacity 0.3s, filter 0.3s;
+            will-change: background-position;
+            pointer-events: none;
         }
-        
-        @keyframes quantumPulse {
-            0%, 100% { 
-                background-position: 0% 50%; 
-                filter: hue-rotate(0deg) brightness(1);
-            }
-            25% { 
-                background-position: 50% 100%; 
-                filter: hue-rotate(90deg) brightness(1.2);
-            }
-            50% { 
-                background-position: 100% 50%; 
-                filter: hue-rotate(180deg) brightness(1.5);
-            }
-            75% { 
-                background-position: 50% 0%; 
-                filter: hue-rotate(270deg) brightness(1.2);
-            }
+
+        @keyframes bgMove {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
-        
-        /* ВРЕМЕННЫЕ РЯБЬ */
+
+        /* ===== ВРЕМЕННАЯ РЯБЬ ===== */
         .time-ripple {
             position: fixed;
             border: 2px solid rgba(0, 255, 255, 0.5);
             border-radius: 50%;
             pointer-events: none;
-            animation: rippleExpand 2s forwards;
+            animation: rippleExpand 1.6s ease-out forwards;
             z-index: 1;
+            will-change: transform, opacity;
         }
-        
+
         @keyframes rippleExpand {
-            0% { width: 0; height: 0; opacity: 1; }
-            100% { width: 300px; height: 300px; opacity: 0; }
+            0%   { width: 0; height: 0; opacity: 0.9; }
+            100% { width: 260px; height: 260px; opacity: 0; }
         }
-        
+
+        /* ===== ИГРОВАЯ ОБЛАСТЬ (ПАДДИНГ 55px СВЕРХУ НЕ ТРОГАЕМ) ===== */
         #game {
             position: relative;
             z-index: 2;
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
-            /* Добавляем 55px только сверху, остальные отступы 10px как было */
-            padding-top: 55px; 
+            padding-top: 55px;
             padding-left: 10px;
             padding-right: 10px;
             padding-bottom: 10px;
-            /* Или короче: padding: 65px 10px 10px 10px; */
             justify-content: space-between;
         }
 
-
-        
-        /* СЧЕТЧИК С ПУЛЬСАЦИЕЙ */
+        /* ===== СЧЁТЧИК ===== */
         #xsdc-counter {
             text-align: center;
             padding: 15px;
@@ -100,11 +92,11 @@
             border-radius: 20px;
             border: 4px solid #FFD700;
             box-shadow: 0 0 30px var(--glow-color, #FFD700);
-            animation: counterPulse 1s infinite;
             position: relative;
             overflow: hidden;
         }
-        
+
+        /* блик */
         #xsdc-counter::before {
             content: '';
             position: absolute;
@@ -112,26 +104,35 @@
             left: -50%;
             width: 200%;
             height: 200%;
-            background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.1), transparent);
-            animation: shine 3s infinite;
+            background: linear-gradient(45deg, transparent, rgba(255, 215, 0, 0.10), transparent);
+            animation: shine 4s linear infinite;
+            pointer-events: none;
         }
-        
+
         @keyframes shine {
-            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            0%   { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
             100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
         }
-        
-        @keyframes counterPulse {
-            0%, 100% { 
-                transform: scale(1); 
-                box-shadow: 0 0 30px var(--glow-color, #FFD700);
-            }
-            50% { 
-                transform: scale(1.03); 
-                box-shadow: 0 0 50px var(--glow-color, #FFD700), 0 0 80px var(--glow-color, #FF6B00);
-            }
+
+        /* мягкое свечение через opacity (дешевле, чем анимация box-shadow) */
+        #xsdc-counter::after {
+            content: '';
+            position: absolute;
+            inset: -30px;
+            border-radius: 50px;
+            background: radial-gradient(ellipse at center, var(--glow-color, #FFD700) 0%, transparent 70%);
+            opacity: 0;
+            animation: glowPulse 2s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+            will-change: opacity;
         }
-        
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0; }
+            50%      { opacity: 0.35; }
+        }
+
         #xsdc-amount {
             font-size: 42px;
             font-weight: bold;
@@ -140,8 +141,9 @@
             letter-spacing: 2px;
             position: relative;
             z-index: 1;
+            will-change: transform;
         }
-        
+
         #xsdc-label {
             font-size: 18px;
             color: #FFF;
@@ -150,36 +152,36 @@
             position: relative;
             z-index: 1;
         }
-        
-        /* СТАТИСТИКА */
+
+        /* ===== СТАТИСТИКА ===== */
         #stats {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
             gap: 8px;
             margin: 10px 0;
         }
-        
+
         .stat {
             background: rgba(0, 0, 0, 0.85);
-            padding: 10px;
+            padding: 10px 6px;
             border-radius: 12px;
             border: 2px solid;
             text-align: center;
             font-size: 13px;
             font-weight: bold;
-            transition: all 0.3s;
+            transition: transform 0.15s;
         }
-        
+
         .stat-value {
             font-size: 20px;
-            margin-top: 5px;
+            margin-top: 4px;
         }
-        
-        #combo { border-color: #FF00FF; color: #FF00FF; }
-        #multiplier { border-color: #00FF00; color: #00FF00; }
-        #speed { border-color: #00FFFF; color: #00FFFF; }
-        
-        /* ИГРОВОЕ ПОЛЕ */
+
+        #combo     { border-color: #FF00FF; color: #FF00FF; }
+        #multiplier{ border-color: #00FF00; color: #00FF00; }
+        #speed     { border-color: #00FFFF; color: #00FFFF; }
+
+        /* ===== ИГРОВОЕ ПОЛЕ ===== */
         #field {
             flex: 1;
             position: relative;
@@ -189,9 +191,10 @@
             overflow: hidden;
             box-shadow: inset 0 0 50px rgba(255, 107, 0, 0.5);
             touch-action: none;
+            contain: layout paint;
         }
-        
-        /* КВАНТОВЫЕ ЦЕЛИ */
+
+        /* ===== ЦЕЛИ ===== */
         .target {
             position: absolute;
             width: 70px;
@@ -203,190 +206,166 @@
             font-size: 32px;
             font-weight: bold;
             cursor: pointer;
-            user-select: none;
-            transition: transform 0.1s, filter 0.3s;
-            will-change: transform;
+            will-change: transform, opacity;
+            touch-action: manipulation;
         }
-        
+
         .target:active {
-            transform: scale(0.7) !important;
+            transform: scale(0.72) !important;
         }
-        
-        /* Обычная цель */
+
         .target-xsdc {
             background: radial-gradient(circle, #FFD700, #FF6B00);
             border: 3px solid #FFF;
-            box-shadow: 0 0 25px #FFD700;
-            animation: targetFloat 2s infinite ease-in-out;
+            box-shadow: 0 0 18px #FFD700;
+            animation: float 2s ease-in-out infinite;
         }
-        
-        @keyframes targetFloat {
-            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-            50% { transform: translateY(-15px) rotate(180deg) scale(1.05); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50%      { transform: translateY(-10px) scale(1.05); }
         }
-        
-        /* МЕГА цель */
+
         .target-mega {
             background: radial-gradient(circle, #FF00FF, #00FFFF);
             border: 4px solid #FFF;
-            box-shadow: 0 0 40px #FF00FF;
-            animation: megaPulse 0.4s infinite, targetSpin 3s infinite linear;
+            box-shadow: 0 0 26px #FF00FF;
+            animation: megaPulse 0.6s ease-in-out infinite;
         }
-        
+
         @keyframes megaPulse {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.15); }
+            50%      { transform: scale(1.12); }
         }
-        
-        @keyframes targetSpin {
-            0% { filter: hue-rotate(0deg); }
-            100% { filter: hue-rotate(360deg); }
-        }
-        
-        /* БОМБА - убегает */
+
         .target-bomb {
             background: radial-gradient(circle, #FF0000, #000);
             border: 4px solid #FF0000;
-            box-shadow: 0 0 30px #FF0000;
-            animation: bombShake 0.2s infinite;
+            box-shadow: 0 0 22px #FF0000;
+            animation: shake 0.3s ease-in-out infinite;
         }
-        
-        @keyframes bombShake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-3px) rotate(-5deg); }
-            75% { transform: translateX(3px) rotate(5deg); }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            25%      { transform: translateX(-3px) rotate(-3deg); }
+            75%      { transform: translateX(3px) rotate(3deg); }
         }
-        
-        /* КВАНТОВАЯ цель - дублируется */
+
         .target-quantum {
             background: radial-gradient(circle, #9D00FF, #00FFFF, #FFD700);
             border: 4px solid #FFF;
-            box-shadow: 0 0 50px #9D00FF;
-            animation: quantumShift 1s infinite;
-            filter: blur(1px);
+            box-shadow: 0 0 32px #9D00FF;
+            animation: quantumPulse 1s ease-in-out infinite;
         }
-        
-        @keyframes quantumShift {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.7; transform: scale(1.1) translateX(5px); }
+
+        @keyframes quantumPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50%      { transform: scale(1.08); opacity: 0.8; }
         }
-        
-        /* ПРИЗРАК цели */
+
         .target-ghost {
-            opacity: 0.6;
+            opacity: 0.55;
             pointer-events: none;
-            animation: ghostFade 1s forwards;
+            animation: ghostFade 0.9s forwards;
         }
-        
+
         @keyframes ghostFade {
-            0% { opacity: 0.6; }
+            0%   { opacity: 0.55; }
             100% { opacity: 0; }
         }
-        
-        /* ВЗРЫВЫ */
+
+        /* ===== ВЗРЫВЫ / ЧАСТИЦЫ ===== */
         .explosion {
             position: fixed;
             pointer-events: none;
-            font-size: 50px;
+            font-size: 46px;
             font-weight: bold;
-            animation: explode 0.8s forwards;
+            animation: explode 0.7s ease-out forwards;
             z-index: 100;
+            will-change: transform, opacity;
+            white-space: nowrap;
         }
-        
+
         @keyframes explode {
-            0% { 
-                transform: scale(0) rotate(0deg); 
-                opacity: 1; 
-                filter: blur(0);
-            }
-            50% { 
-                transform: scale(1.5) rotate(180deg); 
-                opacity: 1;
-                filter: blur(2px);
-            }
-            100% { 
-                transform: scale(2.5) rotate(360deg); 
-                opacity: 0;
-                filter: blur(5px);
-            }
+            0%   { transform: scale(0) rotate(0deg);   opacity: 1; }
+            50%  { transform: scale(1.5) rotate(180deg); opacity: 1; }
+            100% { transform: scale(2.2) rotate(360deg); opacity: 0; }
         }
-        
-        /* ЧАСТИЦЫ */
+
         .particle {
             position: fixed;
             width: 6px;
             height: 6px;
             border-radius: 50%;
             pointer-events: none;
-            animation: particleFly 1s forwards;
-            box-shadow: 0 0 5px currentColor;
+            animation: particleFly 0.9s ease-out forwards;
+            will-change: transform, opacity;
         }
-        
+
         @keyframes particleFly {
-            0% { transform: translate(0, 0) scale(1); opacity: 1; }
-            100% { 
-                transform: translate(var(--tx), var(--ty)) scale(0) rotate(720deg); 
-                opacity: 0; 
-            }
+            0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
         }
-        
-        /* БУСТЕРЫ */
+
+        /* ===== БУСТЕРЫ (исправлены паддинги) ===== */
         #boosters {
             display: flex;
-            justify-content: space-around;
-            gap: 55px;
-            padding: 8px 0;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 0 2px;
         }
-        
+
         .booster {
             flex: 1;
-            padding: 55px;
+            padding: 10px 4px;
             background: rgba(0, 0, 0, 0.9);
             border: 3px solid;
-            border-radius: 15px;
-            font-size: 26px;
+            border-radius: 14px;
+            font-size: 22px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: transform 0.15s;
             position: relative;
             text-align: center;
-            min-height: 60px;
+            min-height: 56px;
             display: flex;
             align-items: center;
             justify-content: center;
+            will-change: transform;
         }
-        
+
         .booster:active:not(.disabled) {
-            transform: scale(0.9);
+            transform: scale(0.92);
         }
-        
+
         .booster.disabled {
             opacity: 0.3;
             cursor: not-allowed;
         }
-        
-        #boost-x2 { border-color: #00FF00; }
-        #boost-frenzy { border-color: #FF00FF; }
-        #boost-magnet { border-color: #00FFFF; }
+
+        #boost-x2      { border-color: #00FF00; }
+        #boost-frenzy  { border-color: #FF00FF; }
+        #boost-magnet  { border-color: #00FFFF; }
         #boost-quantum { border-color: #9D00FF; }
-        
+
         .booster-count {
             position: absolute;
-            top: -80px;
-            right: -8px;
+            top: -6px;
+            right: -6px;
             background: #FF0000;
             color: #FFF;
-            width: 24px;
-            height: 24px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
             border: 2px solid #000;
+            line-height: 1;
         }
-        
-        /* АКТИВНЫЕ ЭФФЕКТЫ */
+
+        /* ===== АКТИВНЫЕ ЭФФЕКТЫ ===== */
         #active-effects {
             position: fixed;
             top: 10px;
@@ -395,130 +374,128 @@
             flex-direction: column;
             gap: 5px;
             z-index: 10;
+            pointer-events: none;
         }
-        
+
         .effect-badge {
             background: rgba(0, 0, 0, 0.9);
-            padding: 6px 12px;
+            padding: 5px 11px;
             border-radius: 20px;
             border: 2px solid;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: bold;
-            animation: badgePulse 0.5s infinite;
+            animation: badgePulse 0.6s ease-in-out infinite;
+            will-change: transform;
         }
-        
+
         @keyframes badgePulse {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+            50%      { transform: scale(1.06); }
         }
-        
-        /* УВЕДОМЛЕНИЯ */
+
+        /* ===== УВЕДОМЛЕНИЯ ===== */
         #notification {
             position: fixed;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%) scale(0);
             background: rgba(0, 0, 0, 0.95);
-            padding: 25px 40px;
+            padding: 22px 34px;
             border-radius: 20px;
             border: 4px solid #FFD700;
-            font-size: 28px;
+            font-size: 26px;
             font-weight: bold;
             text-align: center;
             z-index: 1000;
-            box-shadow: 0 0 50px #FFD700;
+            box-shadow: 0 0 40px #FFD700;
             pointer-events: none;
             max-width: 80%;
+            opacity: 0;
         }
-        
-        .show-notification {
-            animation: showNotif 1s forwards;
+
+        #notification.show-notification {
+            animation: showNotif 0.9s ease-out forwards;
         }
-        
+
         @keyframes showNotif {
-            0% { transform: translate(-50%, -50%) scale(0) rotate(-180deg); }
-            50% { transform: translate(-50%, -50%) scale(1.15) rotate(10deg); }
-            100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+            0%   { transform: translate(-50%, -50%) scale(0) rotate(-180deg); opacity: 0; }
+            50%  { transform: translate(-50%, -50%) scale(1.15) rotate(10deg); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
         }
-        
-        /* СЛЕД ОТ ПАЛЬЦА */
+
+        /* ===== СЛЕД ОТ ПАЛЬЦА ===== */
         .finger-trail {
             position: fixed;
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 215, 0, 0.8), transparent);
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.7), transparent);
             pointer-events: none;
             animation: trailFade 0.5s forwards;
             z-index: 999;
+            will-change: transform, opacity;
         }
-        
+
         @keyframes trailFade {
-            0% { transform: scale(1); opacity: 1; }
+            0%   { transform: scale(1); opacity: 0.9; }
             100% { transform: scale(2); opacity: 0; }
         }
-        
-        /* ПАУЗА И МЕНЮ */
+
+        /* ===== ПАУЗА / МЕНЮ ===== */
         #pause-menu {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.9);
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
             display: none;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             z-index: 2000;
-            gap: 20px;
+            gap: 18px;
+            padding: 20px;
         }
-        
-        #pause-menu.show {
-            display: flex;
-        }
-        
+
+        #pause-menu.show { display: flex; }
+
         .menu-button {
             background: rgba(0, 0, 0, 0.9);
             border: 3px solid #FFD700;
             border-radius: 15px;
-            padding: 15px 30px;
-            font-size: 24px;
+            padding: 14px 28px;
+            font-size: 22px;
             color: #FFD700;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: transform 0.15s;
             text-align: center;
             min-width: 200px;
         }
-        
-        .menu-button:active {
-            transform: scale(0.95);
-        }
-        
+
+        .menu-button:active { transform: scale(0.95); }
+
         #pause-button {
             position: fixed;
-            top: 88px; /* Новый сдвиг */
+            top: 88px;
             left: 10px;
             background: rgba(0, 0, 0, 0.8);
             border: 2px solid #FFD700;
             border-radius: 10px;
-            padding: 8px 15px;
+            padding: 8px 14px;
             color: #FFD700;
             font-size: 16px;
             cursor: pointer;
             z-index: 100;
         }
 
-        
+        /* ===== АДАПТИВ ===== */
         @media (max-width: 400px) {
             #xsdc-amount { font-size: 36px; }
-            #xsdc-label { font-size: 16px; }
-            .target { width: 60px; height: 60px; font-size: 28px; }
-            .booster { font-size: 22px; padding: 10px; min-height: 55px; }
-            #notification { font-size: 22px; padding: 20px 30px; }
-            .stat { font-size: 12px; padding: 8px; }
-            .stat-value { font-size: 18px; }
-            .menu-button { font-size: 20px; padding: 12px 25px; min-width: 180px; }
+            #xsdc-label  { font-size: 16px; }
+            .target      { width: 62px; height: 62px; font-size: 28px; }
+            .booster     { font-size: 20px; min-height: 52px; padding: 8px 3px; }
+            #notification{ font-size: 20px; padding: 18px 26px; }
+            .stat        { font-size: 11px; padding: 8px 4px; }
+            .stat-value  { font-size: 17px; }
+            .menu-button { font-size: 20px; padding: 12px 24px; min-width: 180px; }
         }
     </style>
 </head>
@@ -527,16 +504,16 @@
 
     <div id="game">
         <button id="pause-button">⏸️</button>
-        
+
         <div id="xsdc-counter">
             <div id="xsdc-amount">0</div>
             <div id="xsdc-label">$XSDC QUANTUM 💎</div>
         </div>
-        
+
         <div id="stats">
             <div id="combo" class="stat">
                 ⚡ COMBO
-                <div class="stat-value" id="combo-value">x1</div>
+                <div class="stat-value" id="combo-value">x0</div>
             </div>
             <div id="multiplier" class="stat">
                 🔥 XXX
@@ -547,9 +524,9 @@
                 <div class="stat-value" id="speed-value">1.0</div>
             </div>
         </div>
-        
+
         <div id="field"></div>
-        
+
         <div id="boosters">
             <div class="booster" id="boost-x2">
                 2️⃣✖️
@@ -580,432 +557,624 @@
     <div id="notification"></div>
 
     <script>
+    (function () {
+        'use strict';
+
+        // ============================================================
         // TELEGRAM WEB APP
-        const tg = window.Telegram?.WebApp;
+        // ============================================================
+        const tg = window.Telegram && window.Telegram.WebApp;
         if (tg) {
-            tg.ready();
-            tg.expand();
-            tg.enableClosingConfirmation();
-            tg.setHeaderColor('#000000');
-            tg.setBackgroundColor('#000000');
+            try {
+                tg.ready();
+                tg.expand();
+                tg.enableClosingConfirmation();
+                tg.setHeaderColor('#000000');
+                tg.setBackgroundColor('#000000');
+            } catch (e) { /* ignore */ }
         }
-        
-        // ПЕРЕМЕННЫЕ
-        let xsdc = 0;
-        let combo = 0;
-        let multiplier = 1;
-        let spawnSpeed = 1.0;
-        let activeTargets = [];
-        let timeRipples = [];
-        let emotionalIntensity = 0;
-        let isPaused = false;
-        let gameStarted = false;
-        
-        // БУСТЕРЫ
-        let boosters = {
-            x2: { count: 3, active: false, duration: 0 },
-            frenzy: { count: 2, active: false, duration: 0 },
-            magnet: { count: 2, active: false, duration: 0 },
-            quantum: { count: 1, active: false, duration: 0 }
+
+        function haptic(type) {
+            if (!tg || !tg.HapticFeedback) return;
+            try {
+                if (type === 'light')   tg.HapticFeedback.impactOccurred('light');
+                if (type === 'medium')  tg.HapticFeedback.impactOccurred('medium');
+                if (type === 'heavy')   tg.HapticFeedback.impactOccurred('heavy');
+                if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+                if (type === 'error')   tg.HapticFeedback.notificationOccurred('error');
+            } catch (e) { /* ignore */ }
+        }
+
+        // ============================================================
+        // CONFIG
+        // ============================================================
+        const CONFIG = {
+            TARGET_SIZE: 70,
+            SPAWN_INTERVAL: 1000,
+            COMBO_DECAY_MS: 2000,
+            MULTIPLIER_STEP: 5,
+            MAX_MULTIPLIER: 15,
+            CRIT_CHANCE: 0.08,
+            CRIT_MULT: 2,
+            OFFLINE_RATE: 4,
+            MAX_OFFLINE_MS: 4 * 60 * 60 * 1000,
+            SAVE_INTERVAL: 10000,
+            MAX_PARTICLES: 48,
+            MAX_TARGET_POOL: 40,
         };
-        
-        // ЭЛЕМЕНТЫ
-        const field = document.getElementById('field');
-        const xsdcAmount = document.getElementById('xsdc-amount');
-        const comboValue = document.getElementById('combo-value');
-        const multValue = document.getElementById('mult-value');
-        const speedValue = document.getElementById('speed-value');
+
+        const MILESTONES = [1000, 10000, 50000, 100000, 500000, 1000000, 5000000];
+
+        // ============================================================
+        // STATE
+        // ============================================================
+        const state = {
+            xsdc: 0,
+            combo: 0,
+            multiplier: 1,
+            spawnSpeed: 1.0,
+            emotionalIntensity: 0,
+            isPaused: false,
+            gameStarted: false,
+            level: 1,
+            xp: 0,
+            xpNeeded: 100,
+            milestoneIndex: 0,
+            lastHitTime: 0,
+            boosters: {
+                x2:      { count: 3, active: false, duration: 0 },
+                frenzy:  { count: 2, active: false, duration: 0 },
+                magnet:  { count: 2, active: false, duration: 0 },
+                quantum: { count: 1, active: false, duration: 0 },
+            },
+        };
+
+        // ============================================================
+        // DOM
+        // ============================================================
+        const field        = document.getElementById('field');
+        const xsdcAmount   = document.getElementById('xsdc-amount');
+        const comboValue   = document.getElementById('combo-value');
+        const multValue    = document.getElementById('mult-value');
+        const speedValue   = document.getElementById('speed-value');
         const notification = document.getElementById('notification');
-        const activeEffects = document.getElementById('active-effects');
-        const quantumBg = document.getElementById('quantum-bg');
-        const xsdcCounter = document.getElementById('xsdc-counter');
-        const pauseMenu = document.getElementById('pause-menu');
-        const pauseButton = document.getElementById('pause-button');
+        const activeEffects= document.getElementById('active-effects');
+        const quantumBg    = document.getElementById('quantum-bg');
+        const xsdcCounter  = document.getElementById('xsdc-counter');
+        const pauseMenu    = document.getElementById('pause-menu');
+        const pauseButton  = document.getElementById('pause-button');
         const resumeButton = document.getElementById('resume-button');
-        const restartButton = document.getElementById('restart-button');
-        const helpButton = document.getElementById('help-button');
-        
-        // ОБНОВЛЕНИЕ $XSDC
-        function updateXSDC(amount) {
-            if (isPaused) return 0;
-            
-            const bonus = multiplier * (boosters.x2.active ? 2 : 1);
-            const finalAmount = Math.floor(amount * bonus);
-            xsdc += finalAmount;
-            xsdcAmount.textContent = Math.floor(xsdc);
-            
-            // Анимация счетчика
-            xsdcAmount.style.animation = 'none';
-            setTimeout(() => xsdcAmount.style.animation = '', 10);
-            
-            // Вибрация через Telegram
-            if (tg && finalAmount > 0) {
-                tg.HapticFeedback.impactOccurred('light');
-            }
-            
-            return finalAmount;
+        const restartButton= document.getElementById('restart-button');
+        const helpButton   = document.getElementById('help-button');
+
+        // ============================================================
+        // КЭШ РАЗМЕРОВ ПОЛЯ (чтобы не дёргать layout на каждый спавн)
+        // ============================================================
+        let fieldRect = { width: 0, height: 0 };
+
+        function updateFieldRect() {
+            const r = field.getBoundingClientRect();
+            fieldRect.width  = r.width;
+            fieldRect.height = r.height;
         }
-        
-        // ОБНОВЛЕНИЕ КОМБО
-        function updateCombo() {
-            if (isPaused) return;
-            
-            combo++;
-            emotionalIntensity = Math.min(1, combo * 0.05);
-            
-            // Увеличиваем множитель
-            if (combo % 5 === 0) {
-                multiplier = Math.min(15, multiplier + 1);
-                multValue.textContent = 'x' + multiplier;
-                showNotification(`🔥 x${multiplier} FIRE!`);
-                
-                if (tg) tg.HapticFeedback.notificationOccurred('success');
+
+        window.addEventListener('resize', updateFieldRect, { passive: true });
+        window.addEventListener('orientationchange', () => setTimeout(updateFieldRect, 150), { passive: true });
+
+        // ============================================================
+        // ПУЛЫ ЭЛЕМЕНТОВ (меньше GC → плавнее на мобилках)
+        // ============================================================
+        const targetPool = [];
+        const particlePool = [];
+        const explosionPool = [];
+
+        function acquireTarget() {
+            let el = targetPool.pop();
+            if (!el) {
+                el = document.createElement('div');
+                el.className = 'target';
+                el.addEventListener('pointerdown', onTargetPointerDown, { passive: false });
             }
-            
-            comboValue.textContent = 'x' + combo;
-            
-            // Ускорение
-            spawnSpeed = Math.min(3.5, 1 + combo * 0.06);
-            speedValue.textContent = spawnSpeed.toFixed(1);
-            
-            // Реакция фона
-            updateBackgroundResonance();
+            return el;
         }
-        
-        // СБРОС КОМБО
-        function resetCombo() {
-            if (isPaused) return;
-            
-            if (combo > 10) {
-                showNotification('💔 LOST CONNECTION');
-                if (tg) tg.HapticFeedback.notificationOccurred('error');
+
+        function releaseTarget(el) {
+            if (el.parentNode) el.parentNode.removeChild(el);
+            el.className = 'target';
+            el.textContent = '';
+            el.dataset.type  = '';
+            el.dataset.value = '';
+            el.dataset.active = '0';
+            el.style.left = '';
+            el.style.top = '';
+            if (targetPool.length < CONFIG.MAX_TARGET_POOL) targetPool.push(el);
+        }
+
+        function acquireParticle() {
+            let el = particlePool.pop();
+            if (!el) {
+                el = document.createElement('div');
+                el.className = 'particle';
             }
-            combo = 0;
-            multiplier = 1;
-            emotionalIntensity = 0;
-            comboValue.textContent = 'x1';
-            multValue.textContent = 'x1';
-            updateBackgroundResonance();
+            return el;
         }
-        
-        // РЕЗОНАНС ФОНА
+
+        function releaseParticle(el) {
+            if (el.parentNode) el.parentNode.removeChild(el);
+            if (particlePool.length < CONFIG.MAX_PARTICLES) particlePool.push(el);
+        }
+
+        function acquireExplosion() {
+            let el = explosionPool.pop();
+            if (!el) {
+                el = document.createElement('div');
+                el.className = 'explosion';
+            }
+            return el;
+        }
+
+        function releaseExplosion(el) {
+            if (el.parentNode) el.parentNode.removeChild(el);
+            if (explosionPool.length < 20) explosionPool.push(el);
+        }
+
+        // ============================================================
+        // АКТИВНЫЕ ЦЕЛИ (для игрового цикла)
+        // ============================================================
+        /** @type {Array<{el: HTMLElement, type: string, value: number, born: number, lifetime: number, escapeTimer?: number}>} */
+        const activeTargets = [];
+
+        // ============================================================
+        // UI
+        // ============================================================
+        function updateXSDCUI() {
+            xsdcAmount.textContent = Math.floor(state.xsdc).toLocaleString('en-US');
+            // лёгкий "поп" без анимации box-shadow
+            xsdcAmount.style.transform = 'scale(1.08)';
+            requestAnimationFrame(() => {
+                xsdcAmount.style.transform = 'scale(1)';
+            });
+        }
+
+        function updateComboUI() {
+            comboValue.textContent = 'x' + state.combo;
+            multValue.textContent  = 'x' + state.multiplier;
+            speedValue.textContent = state.spawnSpeed.toFixed(1);
+        }
+
+        function updateBoosterUI() {
+            document.querySelector('#boost-x2 .booster-count').textContent      = state.boosters.x2.count;
+            document.querySelector('#boost-frenzy .booster-count').textContent  = state.boosters.frenzy.count;
+            document.querySelector('#boost-magnet .booster-count').textContent  = state.boosters.magnet.count;
+            document.querySelector('#boost-quantum .booster-count').textContent = state.boosters.quantum.count;
+
+            document.getElementById('boost-x2').classList.toggle('disabled',      state.boosters.x2.count === 0);
+            document.getElementById('boost-frenzy').classList.toggle('disabled',  state.boosters.frenzy.count === 0);
+            document.getElementById('boost-magnet').classList.toggle('disabled',  state.boosters.magnet.count === 0);
+            document.getElementById('boost-quantum').classList.toggle('disabled', state.boosters.quantum.count === 0);
+        }
+
         function updateBackgroundResonance() {
-            const speed = Math.max(0.5, 3 - emotionalIntensity * 2.5);
-            const opacity = 0.3 + emotionalIntensity * 0.5;
+            // Меняем длительность анимации и прозрачность (не filter!)
+            const speed = Math.max(0.8, 6 - state.emotionalIntensity * 4);
             quantumBg.style.animationDuration = speed + 's';
-            quantumBg.style.opacity = opacity;
-            
-            // Цвет свечения счетчика
-            const hue = emotionalIntensity * 360;
-            xsdcCounter.style.setProperty('--glow-color', `hsl(${hue}, 100%, 50%)`);
+            quantumBg.style.opacity = (0.2 + state.emotionalIntensity * 0.45).toFixed(2);
+
+            // Цвет свечения счётчика
+            const hue = Math.floor(state.emotionalIntensity * 360);
+            xsdcCounter.style.setProperty('--glow-color', `hsl(${hue}, 100%, 55%)`);
         }
-        
-        // ВРЕМЕННАЯ РЯБЬ
-        function createTimeRipple(x, y) {
-            if (isPaused) return;
-            
-            const ripple = document.createElement('div');
-            ripple.className = 'time-ripple';
-            ripple.style.left = (x - 150) + 'px';
-            ripple.style.top = (y - 150) + 'px';
-            document.body.appendChild(ripple);
-            
-            const rippleData = {
-                x, y,
-                born: Date.now(),
-                resonance: combo * multiplier,
-                element: ripple
-            };
-            timeRipples.push(rippleData);
-            
-            setTimeout(() => {
-                ripple.remove();
-                timeRipples = timeRipples.filter(r => r !== rippleData);
-            }, 2000);
+
+        let notifTimeout = null;
+        function showNotification(text) {
+            if (state.isPaused) return;
+            notification.textContent = text;
+            notification.classList.remove('show-notification');
+            // reflow, чтобы перезапустить анимацию
+            void notification.offsetWidth;
+            notification.classList.add('show-notification');
+            clearTimeout(notifTimeout);
+            notifTimeout = setTimeout(() => {
+                notification.classList.remove('show-notification');
+            }, 1000);
         }
-        
-        // СЛЕД ОТ КАСАНИЯ
-        function createFingerTrail(x, y) {
-            if (isPaused) return;
-            
-            const trail = document.createElement('div');
-            trail.className = 'finger-trail';
-            trail.style.left = (x - 10) + 'px';
-            trail.style.top = (y - 10) + 'px';
-            document.body.appendChild(trail);
-            
-            setTimeout(() => trail.remove(), 500);
+
+        // ============================================================
+        // ИГРОВАЯ ЛОГИКА
+        // ============================================================
+        function computeBonus() {
+            const crit = Math.random() < (CONFIG.CRIT_CHANCE + Math.min(0.15, state.combo * 0.004));
+            const critMult = crit ? CONFIG.CRIT_MULT : 1;
+            const lvlBonus = 1 + (state.level - 1) * 0.02;
+            const x2 = state.boosters.x2.active ? 2 : 1;
+            return { crit, total: state.multiplier * x2 * lvlBonus * critMult };
         }
-        
-        // СПАВН ЦЕЛИ
-        function spawnTarget() {
-            if (isPaused || !gameStarted) return;
-            
-            const target = document.createElement('div');
-            target.className = 'target';
-            
-            // Типы целей
-            const rand = Math.random();
-            let type, value, emoji;
-            
-            if (rand < 0.55) {
-                type = 'xsdc';
-                value = 10;
-                emoji = '💎';
-                target.classList.add('target-xsdc');
-            } else if (rand < 0.75) {
-                type = 'mega';
-                value = 50;
-                emoji = '💥';
-                target.classList.add('target-mega');
-            } else if (rand < 0.90) {
-                type = 'bomb';
-                value = 100;
-                emoji = '💣';
-                target.classList.add('target-bomb');
-            } else {
-                type = 'quantum';
-                value = 25;
-                emoji = '🌀';
-                target.classList.add('target-quantum');
+
+        function addXSDC(baseAmount) {
+            const { crit, total } = computeBonus();
+            const finalAmount = Math.max(1, Math.floor(baseAmount * total));
+            state.xsdc += finalAmount;
+            updateXSDCUI();
+            checkMilestones();
+            return { finalAmount, crit };
+        }
+
+        function addXP(amount) {
+            state.xp += amount;
+            while (state.xp >= state.xpNeeded) {
+                state.xp -= state.xpNeeded;
+                state.level++;
+                state.xpNeeded = Math.floor(state.xpNeeded * 1.35);
+                state.multiplier = Math.min(CONFIG.MAX_MULTIPLIER, state.multiplier + 0.5);
+                showNotification('⭐ LEVEL ' + state.level + ' ⭐');
+                haptic('success');
+                updateComboUI();
             }
-            
-            target.innerHTML = emoji;
-            target.dataset.type = type;
-            target.dataset.value = value;
-            target.dataset.born = Date.now();
-            
-            // Позиция
-            const fieldRect = field.getBoundingClientRect();
-            const maxX = fieldRect.width - 70;
-            const maxY = fieldRect.height - 70;
-            
+        }
+
+        function checkMilestones() {
+            while (
+                state.milestoneIndex < MILESTONES.length &&
+                state.xsdc >= MILESTONES[state.milestoneIndex]
+            ) {
+                const m = MILESTONES[state.milestoneIndex];
+                showNotification('🏆 ' + m.toLocaleString('en-US') + ' $XSDC 🏆');
+                haptic('success');
+                state.milestoneIndex++;
+            }
+        }
+
+        function addCombo() {
+            state.combo++;
+            state.lastHitTime = performance.now();
+
+            if (state.combo % CONFIG.MULTIPLIER_STEP === 0) {
+                state.multiplier = Math.min(CONFIG.MAX_MULTIPLIER, state.multiplier + 1);
+                showNotification('🔥 x' + state.multiplier + ' FIRE!');
+                haptic('success');
+            }
+
+            state.emotionalIntensity = Math.min(1, state.combo * 0.04);
+            state.spawnSpeed = Math.min(3.5, 1 + state.combo * 0.05);
+
+            updateComboUI();
+            updateBackgroundResonance();
+        }
+
+        function decayCombo(amount) {
+            state.combo = Math.max(0, state.combo - amount);
+            state.emotionalIntensity = Math.min(1, state.combo * 0.04);
+            state.spawnSpeed = Math.min(3.5, 1 + state.combo * 0.05);
+            if (state.combo === 0) state.multiplier = 1;
+            updateComboUI();
+            updateBackgroundResonance();
+        }
+
+        // ============================================================
+        // СПАВН
+        // ============================================================
+        function pickTargetType() {
+            const r = Math.random();
+            if (r < 0.55) return { type: 'xsdc',    value: 10,  emoji: '💎' };
+            if (r < 0.75) return { type: 'mega',    value: 50,  emoji: '💥' };
+            if (r < 0.90) return { type: 'bomb',    value: 100, emoji: '💣' };
+            return               { type: 'quantum', value: 25,  emoji: '🌀' };
+        }
+
+        function spawnTarget() {
+            if (state.isPaused || !state.gameStarted) return;
+            if (activeTargets.length >= 18) return; // предохранитель
+
+            if (fieldRect.width === 0 || fieldRect.height === 0) updateFieldRect();
+            if (fieldRect.width === 0 || fieldRect.height === 0) return;
+
+            const { type, value, emoji } = pickTargetType();
+            const size = CONFIG.TARGET_SIZE;
+            const maxX = Math.max(0, fieldRect.width  - size);
+            const maxY = Math.max(0, fieldRect.height - size);
+
             let x = Math.random() * maxX;
             let y = Math.random() * maxY;
-            
-            // Избегаем других целей
-            for (const other of activeTargets) {
-                const ox = parseFloat(other.style.left);
-                const oy = parseFloat(other.style.top);
-                const dist = Math.sqrt((x - ox) ** 2 + (y - oy) ** 2);
-                if (dist < 80) {
-                    x = Math.random() * maxX;
-                    y = Math.random() * maxY;
-                }
-            }
-            
-            target.style.left = x + 'px';
-            target.style.top = y + 'px';
-            
-            // ЭМПАТИЯ - цели чувствуют игрока
-            if (emotionalIntensity > 0.5 && type === 'bomb') {
-                // Бомбы пытаются убежать
-                const escapeInterval = setInterval(() => {
-                    if (!target.parentNode || isPaused) {
-                        clearInterval(escapeInterval);
-                        return;
+
+            // Избегаем наложения (максимум 5 попыток, чтобы не зациклиться)
+            for (let attempt = 0; attempt < 5; attempt++) {
+                let overlap = false;
+                for (const t of activeTargets) {
+                    const dx = x - t.x;
+                    const dy = y - t.y;
+                    if (dx * dx + dy * dy < 6400) { // 80px^2
+                        overlap = true;
+                        break;
                     }
-                    
-                    const currentX = parseFloat(target.style.left);
-                    const currentY = parseFloat(target.style.top);
-                    
-                    // Убегаем от центра
-                    const centerX = fieldRect.width / 2;
-                    const centerY = fieldRect.height / 2;
-                    const dx = currentX - centerX;
-                    const dy = currentY - centerY;
+                }
+                if (!overlap) break;
+                x = Math.random() * maxX;
+                y = Math.random() * maxY;
+            }
+
+            const el = acquireTarget();
+            el.className = 'target target-' + type;
+            el.textContent = emoji;
+            el.dataset.type  = type;
+            el.dataset.value = String(value);
+            el.dataset.active = '1';
+            el.style.left = x + 'px';
+            el.style.top  = y + 'px';
+
+            field.appendChild(el);
+
+            const lifetime = Math.max(2200, 4200 / state.spawnSpeed);
+            const entry = {
+                el,
+                type,
+                value,
+                born: performance.now(),
+                lifetime,
+                x,
+                y,
+                escapeTimer: null,
+            };
+            activeTargets.push(entry);
+
+            // Бомбы убегают при высокой интенсивности
+            if (state.emotionalIntensity > 0.5 && type === 'bomb') {
+                entry.escapeTimer = setInterval(() => {
+                    if (state.isPaused || !el.parentNode) return;
+                    const cx = fieldRect.width / 2;
+                    const cy = fieldRect.height / 2;
+                    const dx = entry.x - cx;
+                    const dy = entry.y - cy;
                     const angle = Math.atan2(dy, dx);
-                    
-                    const newX = Math.max(0, Math.min(maxX, currentX + Math.cos(angle) * 3));
-                    const newY = Math.max(0, Math.min(maxY, currentY + Math.sin(angle) * 3));
-                    
-                    target.style.left = newX + 'px';
-                    target.style.top = newY + 'px';
+                    entry.x = Math.max(0, Math.min(maxX, entry.x + Math.cos(angle) * 3));
+                    entry.y = Math.max(0, Math.min(maxY, entry.y + Math.sin(angle) * 3));
+                    el.style.left = entry.x + 'px';
+                    el.style.top  = entry.y + 'px';
                 }, 100);
             }
-            
-            // Клик
-            target.addEventListener('click', () => handleTargetClick(target));
-            
-            field.appendChild(target);
-            activeTargets.push(target);
-            
-            // Автоудаление
-            const lifetime = Math.max(2000, 4000 / spawnSpeed);
-            setTimeout(() => {
-                if (target.parentNode && !boosters.magnet.active && !isPaused) {
-                    target.remove();
-                    activeTargets = activeTargets.filter(t => t !== target);
-                    
-                    if (type !== 'bomb') {
-                        resetCombo();
-                    }
-                }
-            }, lifetime);
-            
-            // МАГНИТ
-            if (boosters.magnet.active && !isPaused) {
+
+            // Магнит — авто-сбор через 300мс
+            if (state.boosters.magnet.active) {
                 setTimeout(() => {
-                    if (target.parentNode) {
-                        handleTargetClick(target);
+                    if (state.isPaused) return;
+                    if (el.parentNode && el.dataset.active === '1') {
+                        handleTargetClick(el, entry.x + size / 2, entry.y + size / 2, true);
                     }
                 }, 300);
             }
-            
-            // КВАНТОВАЯ ДУПЛИКАЦИЯ
-            if (boosters.quantum.active && type !== 'bomb' && !isPaused) {
+
+            // Квантовая дупликация
+            if (state.boosters.quantum.active && type !== 'bomb') {
                 setTimeout(() => {
-                    createQuantumGhost(target);
+                    if (!state.isPaused && el.parentNode) createQuantumGhost(entry);
                 }, 500);
             }
         }
-        
-        // КВАНТОВЫЙ ПРИЗРАК
-        function createQuantumGhost(original) {
-            if (!original.parentNode || isPaused) return;
-            
-            const ghost = original.cloneNode(true);
+
+        function createQuantumGhost(entry) {
+            if (!entry.el.parentNode || state.isPaused) return;
+            const ghost = entry.el.cloneNode(true);
             ghost.classList.add('target-ghost');
-            
-            const rect = original.getBoundingClientRect();
-            const fieldRect = field.getBoundingClientRect();
-            
-            const offsetX = (Math.random() - 0.5) * 100;
-            const offsetY = (Math.random() - 0.5) * 100;
-            
-            ghost.style.left = Math.max(0, Math.min(fieldRect.width - 70, 
-                parseFloat(original.style.left) + offsetX)) + 'px';
-            ghost.style.top = Math.max(0, Math.min(fieldRect.height - 70, 
-                parseFloat(original.style.top) + offsetY)) + 'px';
-            
+            ghost.dataset.active = '0';
+            ghost.style.pointerEvents = 'none';
+
+            const size = CONFIG.TARGET_SIZE;
+            const maxX = Math.max(0, fieldRect.width  - size);
+            const maxY = Math.max(0, fieldRect.height - size);
+            const ox = (Math.random() - 0.5) * 90;
+            const oy = (Math.random() - 0.5) * 90;
+
+            ghost.style.left = Math.max(0, Math.min(maxX, entry.x + ox)) + 'px';
+            ghost.style.top  = Math.max(0, Math.min(maxY, entry.y + oy)) + 'px';
+
             field.appendChild(ghost);
-            
-            setTimeout(() => ghost.remove(), 1000);
+            setTimeout(() => { if (ghost.parentNode) ghost.remove(); }, 900);
         }
-        
-        // ОБРАБОТКА КЛИКА
-        function handleTargetClick(target) {
-            if (isPaused) return;
-            
-            const type = target.dataset.type;
-            const value = parseInt(target.dataset.value);
-            const rect = target.getBoundingClientRect();
-            const centerX = rect.left + rect.width / 2;
-            const centerY = rect.top + rect.height / 2;
-            
+
+        // ============================================================
+        // КЛИК / КАСАНИЕ
+        // ============================================================
+        function onTargetPointerDown(e) {
+            // pointerdown — мгновенный отклик на мобилках
+            e.preventDefault();
+            e.stopPropagation();
+            const el = e.currentTarget;
+            if (state.isPaused || el.dataset.active !== '1') return;
+            handleTargetClick(el, e.clientX, e.clientY, false);
+        }
+
+        function handleTargetClick(el, clientX, clientY, auto) {
+            if (state.isPaused) return;
+            if (el.dataset.active !== '1') return;
+            el.dataset.active = '0';
+
+            const type  = el.dataset.type;
+            const value = parseInt(el.dataset.value, 10) || 0;
+
+            // Находим запись
+            let idx = -1;
+            for (let i = 0; i < activeTargets.length; i++) {
+                if (activeTargets[i].el === el) { idx = i; break; }
+            }
+            const entry = idx >= 0 ? activeTargets[idx] : null;
+            if (entry && entry.escapeTimer) clearInterval(entry.escapeTimer);
+
+            // Координаты для эффектов
+            const rect = el.getBoundingClientRect();
+            const cx = (clientX !== undefined ? clientX : rect.left + rect.width / 2);
+            const cy = (clientY !== undefined ? clientY : rect.top + rect.height / 2);
+
             if (type === 'bomb') {
-                createExplosion(centerX, centerY, '💥BOOM💥', '#FF0000');
-                const earned = updateXSDC(value);
-                resetCombo();
-                showNotification('💣 +' + earned + ' $XSDC');
-                if (tg) tg.HapticFeedback.impactOccurred('heavy');
+                const { finalAmount } = addXSDC(value);
+                createExplosion(cx, cy, '💥BOOM💥', '#FF0000');
+                showNotification('💣 +' + finalAmount + ' $XSDC');
+                haptic('heavy');
+                // Бомба сбрасывает комбо
+                state.combo = 0;
+                state.multiplier = 1;
+                state.emotionalIntensity = 0;
+                state.spawnSpeed = 1;
+                updateComboUI();
+                updateBackgroundResonance();
             } else if (type === 'quantum') {
-                createExplosion(centerX, centerY, '🌀∞🌀', '#9D00FF');
-                const earned = updateXSDC(value);
-                updateCombo();
-                
-                // Квантовая награда - спавним 3 призрака
+                const { finalAmount, crit } = addXSDC(value);
+                createExplosion(cx, cy, crit ? '🌀CRIT∞🌀' : '🌀∞🌀', '#9D00FF');
+                addCombo();
+                addXP(8);
+                haptic('medium');
+                // Квантовая награда — ещё спавны
                 for (let i = 0; i < 3; i++) {
                     setTimeout(() => {
-                        if (Math.random() > 0.5) spawnTarget();
-                    }, i * 200);
+                        if (Math.random() > 0.4) spawnTarget();
+                    }, i * 180);
                 }
-                
-                if (tg) tg.HapticFeedback.impactOccurred('medium');
+                if (finalAmount) createFloatingText(cx, cy, '+' + finalAmount, '#9D00FF');
             } else {
-                const earned = updateXSDC(value);
-                createExplosion(centerX, centerY, '+' + earned, '#FFD700');
-                updateCombo();
-                
-                if (tg) tg.HapticFeedback.impactOccurred('light');
+                const { finalAmount, crit } = addXSDC(value);
+                createExplosion(cx, cy, crit ? '💥CRIT ' + finalAmount : '+' + finalAmount, crit ? '#FF00FF' : '#FFD700');
+                addCombo();
+                addXP(type === 'mega' ? 12 : 5);
+                haptic(crit ? 'medium' : 'light');
+                if (finalAmount) createFloatingText(cx, cy, '+' + finalAmount, '#FFD700');
             }
-            
-            // Временная рябь
-            createTimeRipple(centerX, centerY);
-            
-            // Частицы
-            createParticles(centerX, centerY, type);
-            
-            // Удаляем
-            target.remove();
-            activeTargets = activeTargets.filter(t => t !== target);
+
+            createTimeRipple(cx, cy);
+            createParticles(cx, cy, type);
+
+            // Удаляем из массива и пула
+            if (idx >= 0) activeTargets.splice(idx, 1);
+            releaseTarget(el);
         }
-        
-        // ВЗРЫВ
+
+        function onTargetTimeout(entry) {
+            if (entry.escapeTimer) clearInterval(entry.escapeTimer);
+            const el = entry.el;
+            const type = entry.type;
+
+            // Мягкий штраф за пропуск (не полный сброс)
+            if (type !== 'bomb' && !state.boosters.magnet.active) {
+                decayCombo(1);
+            }
+
+            const idx = activeTargets.indexOf(entry);
+            if (idx >= 0) activeTargets.splice(idx, 1);
+            releaseTarget(el);
+        }
+
+        // ============================================================
+        // ЭФФЕКТЫ
+        // ============================================================
         function createExplosion(x, y, text, color) {
-            if (isPaused) return;
-            
-            const exp = document.createElement('div');
-            exp.className = 'explosion';
-            exp.textContent = text;
-            exp.style.left = x + 'px';
-            exp.style.top = y + 'px';
-            exp.style.color = color;
-            exp.style.textShadow = `0 0 20px ${color}`;
-            document.body.appendChild(exp);
-            
-            setTimeout(() => exp.remove(), 800);
+            if (state.isPaused) return;
+            const el = acquireExplosion();
+            el.textContent = text;
+            el.style.left = x + 'px';
+            el.style.top  = y + 'px';
+            el.style.color = color;
+            el.style.textShadow = '0 0 18px ' + color;
+            // Сброс/перезапуск анимации
+            el.style.animation = 'none';
+            void el.offsetWidth;
+            el.style.animation = '';
+            document.body.appendChild(el);
+            setTimeout(() => releaseExplosion(el), 750);
         }
-        
-        // ЧАСТИЦЫ
+
+        function createFloatingText(x, y, text, color) {
+            // маленький "+N" без частиц
+            const el = acquireExplosion();
+            el.textContent = text;
+            el.style.fontSize = '24px';
+            el.style.left = x + 'px';
+            el.style.top  = (y - 10) + 'px';
+            el.style.color = color;
+            el.style.textShadow = '0 0 12px ' + color;
+            el.style.animation = 'none';
+            void el.offsetWidth;
+            el.style.animation = 'explode 0.6s ease-out forwards';
+            document.body.appendChild(el);
+            setTimeout(() => {
+                el.style.fontSize = '';
+                releaseExplosion(el);
+            }, 650);
+        }
+
         function createParticles(x, y, type) {
-            if (isPaused) return;
-            
+            if (state.isPaused) return;
+
             const colors = {
-                xsdc: ['#FFD700', '#FF6B00'],
-                mega: ['#FF00FF', '#00FFFF'],
-                bomb: ['#FF0000', '#FF6B00'],
-                quantum: ['#9D00FF', '#00FFFF', '#FFD700']
+                xsdc:    ['#FFD700', '#FF6B00'],
+                mega:    ['#FF00FF', '#00FFFF'],
+                bomb:    ['#FF0000', '#FF6B00'],
+                quantum: ['#9D00FF', '#00FFFF', '#FFD700'],
             };
-            
-            const particleColors = colors[type] || colors.xsdc;
-            const count = type === 'mega' ? 20 : type === 'quantum' ? 16 : 12;
-            
+            const palette = colors[type] || colors.xsdc;
+            const count = type === 'mega' ? 14 : type === 'quantum' ? 10 : 8;
+
             for (let i = 0; i < count; i++) {
-                const p = document.createElement('div');
-                p.className = 'particle';
+                const p = acquireParticle();
+                const color = palette[(Math.random() * palette.length) | 0];
+                p.style.background = color;
+                p.style.boxShadow = '0 0 4px ' + color;
                 p.style.left = x + 'px';
-                p.style.top = y + 'px';
-                p.style.background = particleColors[Math.floor(Math.random() * particleColors.length)];
-                
-                const angle = (Math.PI * 2 * i) / count;
-                const dist = 80 + Math.random() * 60;
-                p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
-                p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
-                
+                p.style.top  = y + 'px';
+
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+                const dist = 70 + Math.random() * 60;
+                p.style.setProperty('--tx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+                p.style.setProperty('--ty', (Math.sin(angle) * dist).toFixed(1) + 'px');
+
+                p.style.animation = 'none';
+                void p.offsetWidth;
+                p.style.animation = '';
+
                 document.body.appendChild(p);
-                setTimeout(() => p.remove(), 1000);
+                setTimeout(() => releaseParticle(p), 950);
             }
         }
-        
-        // УВЕДОМЛЕНИЕ
-        function showNotification(text) {
-            if (isPaused) return;
-            
-            notification.textContent = text;
-            notification.className = 'show-notification';
-            
-            setTimeout(() => {
-                notification.className = '';
-            }, 1000);
+
+        function createTimeRipple(x, y) {
+            if (state.isPaused) return;
+            const ripple = document.createElement('div');
+            ripple.className = 'time-ripple';
+            ripple.style.left = (x - 130) + 'px';
+            ripple.style.top  = (y - 130) + 'px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 1600);
         }
-        
-        // АКТИВАЦИЯ БУСТЕРА
+
+        let lastTrailTime = 0;
+        function createFingerTrail(x, y) {
+            const now = performance.now();
+            if (now - lastTrailTime < 70) return;
+            lastTrailTime = now;
+            if (state.isPaused) return;
+            const trail = document.createElement('div');
+            trail.className = 'finger-trail';
+            trail.style.left = (x - 9) + 'px';
+            trail.style.top  = (y - 9) + 'px';
+            document.body.appendChild(trail);
+            setTimeout(() => trail.remove(), 500);
+        }
+
+        // ============================================================
+        // БУСТЕРЫ
+        // ============================================================
         function activateBooster(type) {
-            if (isPaused) return;
-            if (boosters[type].count <= 0 || boosters[type].active) return;
-            
-            boosters[type].count--;
-            boosters[type].active = true;
-            boosters[type].duration = type === 'x2' ? 10 : type === 'frenzy' ? 8 : type === 'magnet' ? 6 : 12;
-            
+            if (state.isPaused) return;
+            const b = state.boosters[type];
+            if (!b || b.count <= 0 || b.active) return;
+
+            b.count--;
+            b.active = true;
+            b.duration = type === 'x2' ? 10 : type === 'frenzy' ? 8 : type === 'magnet' ? 6 : 12;
+
             updateBoosterUI();
             addEffectBadge(type);
-            
+
             if (type === 'frenzy') {
                 showNotification('🌪️ CHAOS!');
-                for (let i = 0; i < 25; i++) {
-                    setTimeout(() => spawnTarget(), i * 150);
+                for (let i = 0; i < 20; i++) {
+                    setTimeout(() => { if (!state.isPaused) spawnTarget(); }, i * 150);
                 }
             } else if (type === 'quantum') {
                 showNotification('🌀 TIME MANIPULATION!');
@@ -1014,54 +1183,41 @@
             } else if (type === 'magnet') {
                 showNotification('🧲 MAGNETISM!');
             }
-            
-            if (tg) tg.HapticFeedback.notificationOccurred('success');
+
+            haptic('success');
         }
-        
-        // UI БУСТЕРОВ
-        function updateBoosterUI() {
-            document.querySelector('#boost-x2 .booster-count').textContent = boosters.x2.count;
-            document.querySelector('#boost-frenzy .booster-count').textContent = boosters.frenzy.count;
-            document.querySelector('#boost-magnet .booster-count').textContent = boosters.magnet.count;
-            document.querySelector('#boost-quantum .booster-count').textContent = boosters.quantum.count;
-            
-            document.getElementById('boost-x2').classList.toggle('disabled', boosters.x2.count === 0);
-            document.getElementById('boost-frenzy').classList.toggle('disabled', boosters.frenzy.count === 0);
-            document.getElementById('boost-magnet').classList.toggle('disabled', boosters.magnet.count === 0);
-            document.getElementById('boost-quantum').classList.toggle('disabled', boosters.quantum.count === 0);
-        }
-        
-        // БЕЙДЖ ЭФФЕКТА
+
         function addEffectBadge(type) {
+            const old = document.getElementById('badge-' + type);
+            if (old) old.remove();
+
             const badge = document.createElement('div');
             badge.className = 'effect-badge';
             badge.id = 'badge-' + type;
-            
+
             const emojis = { x2: '2️⃣✖️', frenzy: '🌪️', magnet: '🧲', quantum: '🌀' };
             const colors = { x2: '#00FF00', frenzy: '#FF00FF', magnet: '#00FFFF', quantum: '#9D00FF' };
-            
-            badge.innerHTML = emojis[type] + ' <span id="timer-' + type + '">' + boosters[type].duration + '</span>с';
+
+            badge.innerHTML = emojis[type] + ' <span id="timer-' + type + '">' + state.boosters[type].duration + '</span>с';
             badge.style.borderColor = colors[type];
             badge.style.color = colors[type];
-            
+
             activeEffects.appendChild(badge);
         }
-        
-        // ТАЙМЕР ЭФФЕКТОВ
-        const effectInterval = setInterval(() => {
-            if (isPaused) return;
-            
-            for (const type in boosters) {
-                if (boosters[type].active) {
-                    boosters[type].duration--;
-                    
+
+        // ============================================================
+        // ТАЙМЕРЫ
+        // ============================================================
+        setInterval(() => {
+            if (state.isPaused) return;
+            for (const type in state.boosters) {
+                const b = state.boosters[type];
+                if (b.active) {
+                    b.duration--;
                     const timer = document.getElementById('timer-' + type);
-                    if (timer) {
-                        timer.textContent = boosters[type].duration;
-                    }
-                    
-                    if (boosters[type].duration <= 0) {
-                        boosters[type].active = false;
+                    if (timer) timer.textContent = b.duration;
+                    if (b.duration <= 0) {
+                        b.active = false;
                         const badge = document.getElementById('badge-' + type);
                         if (badge) badge.remove();
                         showNotification('⏰ EFFECT OVER');
@@ -1069,204 +1225,297 @@
                 }
             }
         }, 1000);
-        
-        // ОБРАБОТЧИКИ БУСТЕРОВ
-        document.getElementById('boost-x2').addEventListener('click', () => activateBooster('x2'));
-        document.getElementById('boost-frenzy').addEventListener('click', () => activateBooster('frenzy'));
-        document.getElementById('boost-magnet').addEventListener('click', () => activateBooster('magnet'));
-        document.getElementById('boost-quantum').addEventListener('click', () => activateBooster('quantum'));
-        
-        // ВОССТАНОВЛЕНИЕ БУСТЕРОВ
-        const boosterInterval = setInterval(() => {
-            if (isPaused) return;
-            
-            for (const type in boosters) {
-                if (boosters[type].count < 5 && Math.random() > 0.92) {
-                    boosters[type].count++;
+
+        setInterval(() => {
+            if (state.isPaused || !state.gameStarted) return;
+            for (const type in state.boosters) {
+                const b = state.boosters[type];
+                if (b.count < 5 && Math.random() > 0.92) {
+                    b.count++;
                     updateBoosterUI();
-                    showNotification('✨ ' + { x2: '2X', frenzy: 'MADNESS', magnet: 'MAGNET', quantum: 'QUANT' }[type] + ' HEAL.');
-                    if (tg) tg.HapticFeedback.impactOccurred('light');
+                    showNotification('✨ ' + { x2: '2X', frenzy: 'MADNESS', magnet: 'MAGNET', quantum: 'QUANT' }[type] + ' HEAL');
+                    haptic('light');
                 }
             }
         }, 5000);
-        
-        // СПАВН ЦЕЛЕЙ
-        function startSpawning() {
-            const spawnInterval = setInterval(() => {
-                if (isPaused || !gameStarted) return;
-                
-                const count = Math.floor(spawnSpeed) + (Math.random() > 0.7 ? 1 : 0);
-                for (let i = 0; i < count; i++) {
-                    setTimeout(() => spawnTarget(), i * 200);
+
+        // Медленное затухание комбо, если игрок ничего не жмёт
+        setInterval(() => {
+            if (state.isPaused || !state.gameStarted) return;
+            if (state.combo > 0 && performance.now() - state.lastHitTime > CONFIG.COMBO_DECAY_MS) {
+                decayCombo(1);
+                state.lastHitTime = performance.now();
+            }
+        }, 1000);
+
+        // ============================================================
+        // ЕДИНЫЙ ИГРОВОЙ ЦИКЛ (вместо setTimeout на каждую цель)
+        // ============================================================
+        function gameLoop() {
+            if (!state.isPaused && state.gameStarted) {
+                const now = performance.now();
+                for (let i = activeTargets.length - 1; i >= 0; i--) {
+                    const t = activeTargets[i];
+                    if (now - t.born > t.lifetime) {
+                        onTargetTimeout(t);
+                    }
                 }
-            }, 1000);
+            }
+            requestAnimationFrame(gameLoop);
         }
-        
-        // ОТСЛЕЖИВАНИЕ КАСАНИЙ
-        let lastTouchX = 0;
-        let lastTouchY = 0;
-        
-        document.addEventListener('touchmove', (e) => {
-            if (isPaused) return;
-            
-            const touch = e.touches[0];
-            createFingerTrail(touch.clientX, touch.clientY);
-            
-            // Обновляем позицию фона
-            const x = (touch.clientX / window.innerWidth) * 100;
-            const y = (touch.clientY / window.innerHeight) * 100;
-            quantumBg.style.setProperty('--mouse-x', x + '%');
-            quantumBg.style.setProperty('--mouse-y', y + '%');
-            
-            lastTouchX = touch.clientX;
-            lastTouchY = touch.clientY;
+        requestAnimationFrame(gameLoop);
+
+        // ============================================================
+        // СПАВН-ИНТЕРВАЛ
+        // ============================================================
+        let spawnAccumulator = 0;
+        let lastFrame = performance.now();
+
+        function spawnLoop(now) {
+            const dt = now - lastFrame;
+            lastFrame = now;
+            if (!state.isPaused && state.gameStarted) {
+                spawnAccumulator += dt;
+                const interval = CONFIG.SPAWN_INTERVAL / state.spawnSpeed;
+                while (spawnAccumulator >= interval) {
+                    spawnAccumulator -= interval;
+                    const count = 1 + (Math.random() > 0.7 ? 1 : 0);
+                    for (let i = 0; i < count; i++) {
+                        setTimeout(() => { if (!state.isPaused) spawnTarget(); }, i * 150);
+                    }
+                }
+            } else {
+                spawnAccumulator = 0;
+            }
+            requestAnimationFrame(spawnLoop);
+        }
+        requestAnimationFrame(spawnLoop);
+
+        // ============================================================
+        // КАСАНИЯ / КУРСОР
+        // ============================================================
+        let lastBgUpdate = 0;
+        function updateBgPointer(x, y) {
+            const now = performance.now();
+            if (now - lastBgUpdate < 80) return;
+            lastBgUpdate = now;
+            const px = (x / window.innerWidth) * 100;
+            const py = (y / window.innerHeight) * 100;
+            quantumBg.style.setProperty('--mouse-x', px.toFixed(1) + '%');
+            quantumBg.style.setProperty('--mouse-y', py.toFixed(1) + '%');
+        }
+
+        document.addEventListener('pointermove', (e) => {
+            if (state.isPaused) return;
+            createFingerTrail(e.clientX, e.clientY);
+            updateBgPointer(e.clientX, e.clientY);
         }, { passive: true });
-        
-        // ПАУЗА И МЕНЮ
-        pauseButton.addEventListener('click', togglePause);
-        resumeButton.addEventListener('click', togglePause);
-        restartButton.addEventListener('click', restartGame);
-        helpButton.addEventListener('click', showHelp);
-        
+
+        // ============================================================
+        // ПАУЗА / МЕНЮ
+        // ============================================================
         function togglePause() {
-            isPaused = !isPaused;
-            if (isPaused) {
+            state.isPaused = !state.isPaused;
+            if (state.isPaused) {
                 pauseMenu.classList.add('show');
                 pauseButton.textContent = '▶️';
             } else {
                 pauseMenu.classList.remove('show');
                 pauseButton.textContent = '⏸️';
+                lastFrame = performance.now(); // чтобы не было рывка
             }
         }
-        
+
         function restartGame() {
-            if (!confirm('TRY AGAIN? All progress will drown.')) return;
-            
-            xsdc = 0;
-            combo = 0;
-            multiplier = 1;
-            spawnSpeed = 1.0;
-            emotionalIntensity = 0;
-            
-            // Сброс бустеров
-            boosters = {
-                x2: { count: 3, active: false, duration: 0 },
-                frenzy: { count: 2, active: false, duration: 0 },
-                magnet: { count: 2, active: false, duration: 0 },
-                quantum: { count: 1, active: false, duration: 0 }
-            };
-            
+            if (!confirm('TRY AGAIN? All progress will be lost.')) return;
+
             // Очистка поля
-            activeTargets.forEach(target => target.remove());
-            activeTargets = [];
-            
-            // Обновление UI
-            xsdcAmount.textContent = '0';
-            comboValue.textContent = 'x1';
-            multValue.textContent = 'x1';
-            speedValue.textContent = '1.0';
+            for (const t of activeTargets) {
+                if (t.escapeTimer) clearInterval(t.escapeTimer);
+                releaseTarget(t.el);
+            }
+            activeTargets.length = 0;
+
+            state.xsdc = 0;
+            state.combo = 0;
+            state.multiplier = 1;
+            state.spawnSpeed = 1.0;
+            state.emotionalIntensity = 0;
+            state.level = 1;
+            state.xp = 0;
+            state.xpNeeded = 100;
+            state.milestoneIndex = 0;
+            state.lastHitTime = performance.now();
+            state.boosters = {
+                x2:      { count: 3, active: false, duration: 0 },
+                frenzy:  { count: 2, active: false, duration: 0 },
+                magnet:  { count: 2, active: false, duration: 0 },
+                quantum: { count: 1, active: false, duration: 0 },
+            };
+
+            updateXSDCUI();
+            updateComboUI();
             updateBoosterUI();
-            
-            // Очистка эффектов
-            document.querySelectorAll('.effect-badge').forEach(badge => badge.remove());
-            
-            // Выход из паузы
-            isPaused = false;
+            updateBackgroundResonance();
+
+            document.querySelectorAll('.effect-badge').forEach(b => b.remove());
+
+            state.isPaused = false;
             pauseMenu.classList.remove('show');
             pauseButton.textContent = '⏸️';
-            
+            lastFrame = performance.now();
+
             showNotification('🔄 NEW GAME');
         }
-        
+
         function showHelp() {
-            alert(`$XSDC QUANTUM CHAOS - RULES:
-
-💎 Common target: +10 $XSDC
-💥 Mega target: +50 $XSDC
-💣 Bombs: +100 $XSDC, but loose combo
-🌀 Quantum targets: +25 $XSDC and spawn a GHOST
-
-⚡ Combo: Increases when you hit targets
-🔥 Multiplier: Grows every 5 combo
-💨 Resonance: Speeds up gameplay as combo rises
-
-BOOSTERS:
-2️⃣✖️ Double Up: Doubles rewards for 10s
-🌪️ Mayhem: Spawns 25 targets instantly
-🧲 Magnetism: Auto-collects targets for 6s
-🌀 Quantum: Creates ghost targets for 12s
-
-Use targets for $XSDC and combo!`);
+            alert(
+                '$XSDC QUANTUM CHAOS\n\n' +
+                '💎 Common: +10\n' +
+                '💥 Mega: +50\n' +
+                '💣 Bomb: +100, but resets combo\n' +
+                '🌀 Quantum: +25 + ghost spawns\n\n' +
+                '⚡ Combo: grow by hitting targets\n' +
+                '🔥 Multiplier: +1 every 5 combo\n' +
+                '💨 Resonance: speeds up spawn\n' +
+                '💥 Crit: 8% chance for x2 (up to +15%)\n\n' +
+                'BOOSTERS:\n' +
+                '2️⃣✖️ Double: x2 rewards 10s\n' +
+                '🌪️ Mayhem: 20 targets instantly\n' +
+                '🧲 Magnet: auto-collect 6s\n' +
+                '🌀 Quantum: ghost targets 12s\n\n' +
+                'Miss 1 target = combo -1 (soft)\n' +
+                'Combo decays if idle 2s'
+            );
         }
-        
-        // СОХРАНЕНИЕ ПРОГРЕССА
-        function saveProgress() {
-            if (window.storage) {
-                const data = {
-                    xsdc: xsdc,
-                    highScore: Math.max(xsdc, parseInt(localStorage.getItem('highScore') || '0')),
-                    boosters: boosters
-                };
-                localStorage.setItem('xsdc_progress', JSON.stringify(data));
-                localStorage.setItem('highScore', data.highScore.toString());
-            }
-        }
-        
-        // ЗАГРУЗКА ПРОГРЕССА
-        function loadProgress() {
+
+        pauseButton.addEventListener('click', togglePause);
+        resumeButton.addEventListener('click', togglePause);
+        restartButton.addEventListener('click', restartGame);
+        helpButton.addEventListener('click', showHelp);
+
+        document.getElementById('boost-x2').addEventListener('click',      () => activateBooster('x2'));
+        document.getElementById('boost-frenzy').addEventListener('click',  () => activateBooster('frenzy'));
+        document.getElementById('boost-magnet').addEventListener('click',  () => activateBooster('magnet'));
+        document.getElementById('boost-quantum').addEventListener('click', () => activateBooster('quantum'));
+
+        // ============================================================
+        // СОХРАНЕНИЕ
+        // ============================================================
+        const SAVE_KEY = 'xsdc_save_v2';
+        const LAST_SEEN_KEY = 'xsdc_last_seen';
+        const DAILY_KEY = 'xsdc_daily';
+
+        function save() {
             try {
-                const saved = localStorage.getItem('xsdc_progress');
-                if (saved) {
-                    const data = JSON.parse(saved);
-                    xsdc = data.xsdc || 0;
-                    xsdcAmount.textContent = Math.floor(xsdc);
-                    
-                    if (data.boosters) {
-                        for (const type in data.boosters) {
-                            if (boosters[type]) {
-                                boosters[type].count = data.boosters[type].count || boosters[type].count;
-                            }
+                const data = {
+                    xsdc: state.xsdc,
+                    level: state.level,
+                    xp: state.xp,
+                    xpNeeded: state.xpNeeded,
+                    milestoneIndex: state.milestoneIndex,
+                    boosters: state.boosters,
+                    savedAt: Date.now(),
+                };
+                localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+                localStorage.setItem(LAST_SEEN_KEY, String(Date.now()));
+                // high score
+                const hs = parseInt(localStorage.getItem('xsdc_high') || '0', 10);
+                if (state.xsdc > hs) localStorage.setItem('xsdc_high', String(Math.floor(state.xsdc)));
+            } catch (e) { /* квота / приватный режим */ }
+        }
+
+        function load() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+
+                state.xsdc = data.xsdc || 0;
+                state.level = data.level || 1;
+                state.xp = data.xp || 0;
+                state.xpNeeded = data.xpNeeded || 100;
+                state.milestoneIndex = data.milestoneIndex || 0;
+
+                if (data.boosters) {
+                    for (const type in state.boosters) {
+                        if (data.boosters[type] && typeof data.boosters[type].count === 'number') {
+                            state.boosters[type].count = data.boosters[type].count;
                         }
-                        updateBoosterUI();
+                    }
+                }
+
+                updateXSDCUI();
+                updateBoosterUI();
+
+                // Оффлайн-доход
+                const lastSeen = parseFloat(localStorage.getItem(LAST_SEEN_KEY) || '0');
+                if (lastSeen > 0) {
+                    const elapsed = Math.min(Date.now() - lastSeen, CONFIG.MAX_OFFLINE_MS);
+                    if (elapsed > 60000) { // минимум 1 минута
+                        const earned = Math.floor(elapsed / 1000 * CONFIG.OFFLINE_RATE);
+                        if (earned > 0) {
+                            state.xsdc += earned;
+                            updateXSDCUI();
+                            setTimeout(() => {
+                                showNotification('🌙 OFFLINE +' + earned.toLocaleString('en-US'));
+                            }, 2000);
+                        }
                     }
                 }
             } catch (e) {
                 console.log('Новая игра');
             }
         }
-        
-        // Автосохранение каждые 10 секунд
-        setInterval(saveProgress, 10000);
-        
-        // Сохранение при закрытии
-        window.addEventListener('beforeunload', saveProgress);
-        
+
+        function checkDailyBonus() {
+            try {
+                const last = parseInt(localStorage.getItem(DAILY_KEY) || '0', 10);
+                const day = 24 * 60 * 60 * 1000;
+                if (!last || Date.now() - last > day) {
+                    state.xsdc += 500;
+                    localStorage.setItem(DAILY_KEY, String(Date.now()));
+                    updateXSDCUI();
+                    setTimeout(() => showNotification('🎁 DAILY +500'), 1200);
+                    return true;
+                }
+            } catch (e) { /* ignore */ }
+            return false;
+        }
+
+        setInterval(save, CONFIG.SAVE_INTERVAL);
+        window.addEventListener('beforeunload', save);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                save();
+                // не ставим паузу автоматически — но можно, если хочется
+            }
+        });
+
+        // ============================================================
         // СТАРТ
-        loadProgress();
+        // ============================================================
+        load();
+        updateFieldRect();
+        checkDailyBonus();
+
         showNotification('🌀 КВАНТОВЫЙ РЕЗОНАНС 🌀');
-        
+
         setTimeout(() => {
             showNotification('💎 НАЧИНАЙ ФАРМ! 💎');
-            gameStarted = true;
+            state.gameStarted = true;
+            state.lastHitTime = performance.now();
+            lastFrame = performance.now();
         }, 1500);
-        
-        startSpawning();
-        
+
         // Начальный спавн
         for (let i = 0; i < 4; i++) {
-            setTimeout(() => spawnTarget(), i * 400);
+            setTimeout(() => spawnTarget(), 1600 + i * 350);
         }
-        
-        // Отправка данных в Telegram
-        if (tg) {
-            setInterval(() => {
-                tg.sendData(JSON.stringify({
-                    xsdc: Math.floor(xsdc),
-                    combo: combo,
-                    multiplier: multiplier
-                }));
-            }, 30000);
-        }
+
+        // Периодическое обновление fieldRect (на случай если размер изменился без resize)
+        setInterval(updateFieldRect, 3000);
+    })();
     </script>
 </body>
 </html>
